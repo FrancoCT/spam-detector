@@ -1,0 +1,8 @@
+# Versión fijada: los .pkl de Spambase se guardaron con scikit-learn 1.6.1
+scikit-learn==1.6.1
+numpy
+pandas
+joblib
+matplotlib
+fastapi
+uvicorn

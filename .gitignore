@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+.idea/
+.vscode/
+# Android
+android/**/build/
+android/.gradle/
+android/local.properties
+# Frontend
+frontend/node_modules/
+frontend/dist/
