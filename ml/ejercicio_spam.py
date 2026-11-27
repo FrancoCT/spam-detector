@@ -5,21 +5,13 @@ Implementa las 3 funciones que pide el enunciado:
     1. generar_datos_emails(num_muestras)
     2. entrenar_modelo_svm(datos, etiquetas)
     3. predecir_email(modelo, longitud_mensaje, frecuencia_palabra_clave, cantidad_enlaces)
-
-Además guarda el modelo entrenado en models/modelo_svm_sintetico.pkl
-para que lo use el backend (API) y, a través de él, la web y la app Android.
 """
-from pathlib import Path
-
-import joblib
 import numpy as np
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
-
-RUTA_MODELO = Path(__file__).resolve().parent.parent / "models" / "modelo_svm_sintetico.pkl"
 
 
 def generar_datos_emails(num_muestras):
@@ -105,9 +97,6 @@ if __name__ == "__main__":
 
     # Entrenar el modelo SVM
     modelo = entrenar_modelo_svm(datos, etiquetas)
-    RUTA_MODELO.parent.mkdir(exist_ok=True)
-    joblib.dump(modelo, RUTA_MODELO)
-    print(f"Modelo guardado en {RUTA_MODELO}")
 
     # Realizar una predicción
     print("Email (120 caracteres, frecuencia 0.85, 7 enlaces):",

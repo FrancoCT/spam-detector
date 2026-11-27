@@ -1,31 +1,39 @@
-# Detector de correo Spam (SVM)
+# Detector de correo Spam bilingüe (SVM)
 
-Ejercicio final — clasificación de emails en **Spam (1)** o **No Spam (0)** con un SVM de kernel lineal.
+Proyecto Aniversario · Inteligencia Artificial · Universidad Nacional de Ucayali.
+
+Clasifica correos en **Spam (1)** o **No Spam (0)**, en **español e inglés**, con una Máquina de Soporte Vectorial (SVM).
+El usuario comparte un correo desde Gmail a la app, la app lo envía a la API y la API responde con el resultado.
 
 ## Estructura
 ```
-ml/ejercicio_spam.py         Las 3 funciones del enunciado (datos simulados de 3 características)
-models/modelo_svm_sintetico.pkl   Modelo del ejercicio (Pipeline StandardScaler + SVC)
-models/modelo_svm_spambase.pkl    Avance del compañero: SVC lineal entrenado con UCI Spambase (57 características)
-models/scaler_spambase.pkl        StandardScaler de ese modelo (57 características)
-backend/    API REST (FastAPI) que carga los modelos           (pendiente)
-frontend/   Web para probar el detector                         (pendiente)
-android/    App Android que consume la API                      (pendiente)
-docs/       Informe y capturas                                  (pendiente)
+ml/ejercicio_spam.py                     Ejercicio del enunciado: 3 funciones con datos simulados
+ml/entrenamiento_svm_bilingue.ipynb      Entrenamiento del modelo bilingüe (Google Colab)
+models/modelo_svm_bilingue.pkl           Modelo SVM entrenado
+models/vectorizador_tfidf.pkl            Convierte el texto del correo en números (TF-IDF)
+backend/                                 API que recibe el correo y responde Spam / No Spam   (en desarrollo)
+app/                                     App Flutter                                           (en desarrollo)
+docs/                                    Informe y capturas                                    (en desarrollo)
 ```
 
-## Cómo ejecutar
+## Resultados del modelo bilingüe
+| | Accuracy |
+|---|---|
+| General | 93 % |
+| Español | 91 % |
+| Inglés | 97 % |
+
+Comparación con los mismos datos: **SVM 93.4 %** · Random Forest 92.9 % · Perceptrón 91.9 %.
+
+## Ejecutar el ejercicio
 ```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python ml/ejercicio_spam.py
 ```
 
-## Resultado actual
-Exactitud en prueba (200 emails): **0.95** — precisión Spam 0.98, recall Spam 0.92.
+## Datos
+- **Enron Spam** (inglés) — `SetFit/enron_spam`, Hugging Face.
+- **SpaPhish** (español) — Bustio-Martínez et al. (2026), Mendeley Data, DOI 10.17632/hz2d6gz7pc (CC BY 4.0).
+- **spam_ham_spanish** (español) — `softecapps/spam_ham_spanish`, Hugging Face (Apache 2.0).
 
-## Notas
-- Los modelos de Spambase necesitan 57 valores por correo (frecuencia de 48 palabras, 6 caracteres
-  y 3 medidas de mayúsculas). Se pueden calcular a partir del texto del correo, eso lo hará el backend.
-- Los `.pkl` se guardaron con scikit-learn 1.6.1; usa esa versión para evitar incompatibilidades.
+Los modelos se guardaron con **scikit-learn 1.6.1**.
