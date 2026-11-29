@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Evita 1.6.0 por bug en browser_client.dart:197 (`await reader.cancel()` sin `.toDart`) al compilar Web con Dart 3.10.
+  http: ">=1.5.0 <1.6.0"
 
 dev_dependencies:
   flutter_test:
