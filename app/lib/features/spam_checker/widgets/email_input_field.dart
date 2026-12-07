@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
-
 /// Campo de texto multilínea para pegar el contenido completo de un correo.
 class EmailInputField extends StatelessWidget {
   const EmailInputField({
@@ -25,15 +23,15 @@ class EmailInputField extends StatelessWidget {
       controller: controller,
       enabled: enabled,
       onChanged: onChanged,
-      minLines: 7,
-      maxLines: 10,
+      minLines: 6,
+      maxLines: 9,
       keyboardType: TextInputType.multiline,
       textInputAction: TextInputAction.newline,
       textAlignVertical: TextAlignVertical.top,
-      style: const TextStyle(
-        fontSize: 15,
+      style: TextStyle(
+        fontSize: 14.5,
         height: 1.45,
-        color: AppColors.textPrimary,
+        color: Theme.of(context).colorScheme.onSurface,
       ),
       decoration: InputDecoration(
         hintText: hintText,

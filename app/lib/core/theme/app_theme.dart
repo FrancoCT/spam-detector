@@ -3,68 +3,99 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_spacing.dart';
 
-/// Configuración global de temas de la aplicación.
-///
-/// Centraliza estilos de botones, campos de texto y tipografía usando [AppColors]
-/// y [AppSpacing]. Preparado para agregar un tema oscuro (`dark`) a futuro.
+/// Configuración global de temas de la aplicación (Modo Claro y Modo Oscuro).
 abstract final class AppTheme {
-  static ThemeData get light {
+  static ThemeData get light => _buildTheme(Brightness.light);
+
+  static ThemeData get dark => _buildTheme(Brightness.dark);
+
+  static ThemeData _buildTheme(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final scaffoldBg = isDark
+        ? AppColors.darkScaffoldBackground
+        : AppColors.scaffoldBackground;
+    final surface = isDark ? AppColors.darkCardSurface : AppColors.cardSurface;
+    final inputFill = isDark ? AppColors.darkInputFill : AppColors.inputFill;
+    final inputBorder = isDark
+        ? AppColors.darkInputBorder
+        : AppColors.inputBorder;
+    final textPrimary = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.textPrimary;
+    final textSecondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.textSecondary;
+    final textHint = isDark ? AppColors.darkTextHint : AppColors.textHint;
+
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
-      brightness: Brightness.light,
+      brightness: brightness,
       primary: AppColors.primary,
       onPrimary: AppColors.onPrimary,
-      surface: AppColors.cardSurface,
-      onSurface: AppColors.textPrimary,
+      surface: surface,
+      onSurface: textPrimary,
       error: AppColors.spamDanger,
     );
 
     return ThemeData(
       useMaterial3: true,
+      brightness: brightness,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.scaffoldBackground,
-      textTheme: const TextTheme(
+      scaffoldBackgroundColor: scaffoldBg,
+      textTheme: TextTheme(
         headlineMedium: TextStyle(
-          fontSize: 26,
+          fontSize: 24,
           fontWeight: FontWeight.w800,
           height: 1.2,
           letterSpacing: -0.5,
-          color: AppColors.textPrimary,
+          color: textPrimary,
+        ),
+        titleLarge: TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.3,
+          color: textPrimary,
         ),
         titleMedium: TextStyle(
-          fontSize: 17,
+          fontSize: 16,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.2,
-          color: AppColors.textPrimary,
+          color: textPrimary,
         ),
         bodyMedium: TextStyle(
-          fontSize: 15,
+          fontSize: 14,
           fontWeight: FontWeight.w400,
           height: 1.45,
-          color: AppColors.textSecondary,
+          color: textSecondary,
         ),
-        labelLarge: TextStyle(
-          fontSize: 16,
+        bodySmall: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w400,
+          height: 1.4,
+          color: textHint,
+        ),
+        labelLarge: const TextStyle(
+          fontSize: 15,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.1,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.inputFill,
-        hintStyle: const TextStyle(
-          fontSize: 15,
+        fillColor: inputFill,
+        hintStyle: TextStyle(
+          fontSize: 14.5,
           height: 1.45,
-          color: AppColors.textHint,
+          color: textHint,
         ),
         contentPadding: const EdgeInsets.all(AppSpacing.lg),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: AppColors.inputBorder),
+          borderSide: BorderSide(color: inputBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          borderSide: const BorderSide(color: AppColors.inputBorder),
+          borderSide: BorderSide(color: inputBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
@@ -111,7 +142,7 @@ abstract final class AppTheme {
           ),
           textStyle: const WidgetStatePropertyAll<TextStyle>(
             TextStyle(
-              fontSize: 16,
+              fontSize: 15.5,
               fontWeight: FontWeight.w600,
             ),
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_primary_button.dart';
 import '../../../core/widgets/app_surface_card.dart';
@@ -12,6 +13,8 @@ class SpamCheckerCard extends StatelessWidget {
     required this.textController,
     required this.onAnalyze,
     this.onTextChanged,
+    this.onPasteClipboard,
+    this.onClearText,
     this.errorText,
     this.isLoading = false,
   });
@@ -19,6 +22,8 @@ class SpamCheckerCard extends StatelessWidget {
   final TextEditingController textController;
   final VoidCallback onAnalyze;
   final ValueChanged<String>? onTextChanged;
+  final VoidCallback? onPasteClipboard;
+  final VoidCallback? onClearText;
   final String? errorText;
   final bool isLoading;
 
@@ -27,6 +32,7 @@ class SpamCheckerCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return AppSurfaceCard(
+      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -47,7 +53,47 @@ class SpamCheckerCard extends StatelessWidget {
             errorText: errorText,
             onChanged: onTextChanged,
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.sm),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: textController,
+            builder: (BuildContext context, TextEditingValue value, Widget? _) {
+              final trimmed = value.text.trim();
+              final words = trimmed.isEmpty
+                  ? 0
+                  : trimmed.split(RegExp(r'\s+')).length;
+              return Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      '$words ${words == 1 ? 'palabra' : 'palabras'} · ${value.text.length} car.',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodySmall,
+                    ),
+                  ),
+                  if (onPasteClipboard != null)
+                    TextButton.icon(
+                      onPressed: isLoading ? null : onPasteClipboard,
+                      icon: const Icon(Icons.content_paste_rounded, size: 16),
+                      label: const Text('Pegar'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  if (trimmed.isNotEmpty && onClearText != null)
+                    TextButton(
+                      onPressed: isLoading ? null : onClearText,
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      child: const Text('Borrar'),
+                    ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: AppSpacing.md),
           AppPrimaryButton(
             label: 'Analizar correo',
             loadingLabel: 'Analizando correo...',
