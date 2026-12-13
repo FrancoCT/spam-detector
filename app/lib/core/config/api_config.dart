@@ -11,6 +11,9 @@ abstract final class ApiConfig {
     defaultValue: '',
   );
 
+  /// Indica si se definió una URL remota explícita vía `--dart-define=API_BASE_URL=...`.
+  static bool get hasRemoteApiOverride => _envBaseUrl.isNotEmpty;
+
   /// URL base activa para la API principal del detector de spam.
   static String get baseUrl {
     if (_envBaseUrl.isNotEmpty) {

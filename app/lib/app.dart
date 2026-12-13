@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'core/config/api_config.dart';
 import 'core/controllers/theme_controller.dart';
 import 'core/network/api_client.dart';
 import 'core/theme/app_theme.dart';
 import 'features/shell/app_shell_screen.dart';
 import 'features/spam_checker/controllers/spam_checker_controller.dart';
+import 'features/spam_checker/services/local_spam_analyzer_repository.dart';
 import 'features/spam_checker/services/spam_analyzer_repository.dart';
 import 'features/spam_checker/services/spam_api_service.dart';
 
@@ -41,9 +43,12 @@ class _SpamDetectorAppState extends State<SpamDetectorApp> {
   }
 
   SpamAnalyzerRepository _createDefaultRepository() {
-    final client = ApiClient();
-    _apiClient = client;
-    return SpamApiService(apiClient: client);
+    if (ApiConfig.hasRemoteApiOverride) {
+      final client = ApiClient();
+      _apiClient = client;
+      return SpamApiService(apiClient: client);
+    }
+    return LocalSpamAnalyzerRepository();
   }
 
   @override
