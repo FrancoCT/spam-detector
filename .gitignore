@@ -13,3 +13,7 @@ android/local.properties
 # Frontend
 frontend/node_modules/
 frontend/dist/
+# Datos privados de correos
+*.mbox
+ml/data/privado/
+ml/data/ham_personal_*.csv

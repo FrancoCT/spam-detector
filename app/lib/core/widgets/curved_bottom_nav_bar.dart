@@ -201,6 +201,10 @@ class _CurvedDockPainter extends CustomPainter {
     final height = size.height;
     const cornerRadius = 22.0;
 
+    if (width <= cornerRadius * 2 || height <= cornerRadius) {
+      return;
+    }
+
     // Radio de las esquinas tangentes (filetes) que unen el borde superior con el arco circular
     var filletRadius = 11.0;
     final maxSideRoom = math.min(

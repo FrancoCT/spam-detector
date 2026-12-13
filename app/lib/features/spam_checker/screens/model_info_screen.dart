@@ -128,8 +128,10 @@ class ModelInfoScreen extends StatelessWidget {
         const SizedBox(height: AppSpacing.lg),
         _BilingualAccuracyCard(info: info),
         const SizedBox(height: AppSpacing.lg),
-        _AlgorithmComparisonCard(items: info.comparativaModelos),
-        const SizedBox(height: AppSpacing.lg),
+        if (info.comparativaModelos.isNotEmpty) ...<Widget>[
+          _AlgorithmComparisonCard(items: info.comparativaModelos),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         _GlobalVocabularyCard(
           spamWords: info.topPalabrasSpam,
           hamWords: info.topPalabrasNoSpam,

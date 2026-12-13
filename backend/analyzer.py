@@ -15,7 +15,6 @@ from sklearn.svm import SVC
 from .schemas import (
     AlertaRiesgo,
     CoberturaTexto,
-    ComparativaModelo,
     DesgloseSvm,
     MatrizConfusion,
     MetricasClase,
@@ -24,6 +23,7 @@ from .schemas import (
     PalabraPesoGlobal,
     PrediccionResponse,
 )
+from .text_normalizer import normalizar_texto
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BASE_DIR / 'models' / 'modelo_svm_bilingue.pkl'
@@ -96,7 +96,8 @@ class SpamModelAnalyzer:
         """Analiza un correo y retorna predicción, explicabilidad SVM y alertas."""
         inicio = time.perf_counter()
 
-        vector = self.vectorizador.transform([texto])
+        texto_norm = normalizar_texto(texto)
+        vector = self.vectorizador.transform([texto_norm])
         probabilidad = float(self.modelo.predict_proba(vector)[0][1])
         probabilidad_pct = round(probabilidad * 100.0, 1)
         resultado: Literal['Spam', 'No Spam'] = 'Spam' if probabilidad >= 0.5 else 'No Spam'
@@ -117,7 +118,7 @@ class SpamModelAnalyzer:
         suma_pro_no_spam = sum(item.contribucion for item in palabras_no_spam)
         puntaje_total = self._intercept + suma_pro_spam + suma_pro_no_spam
 
-        cobertura = self._calcular_cobertura(texto)
+        cobertura = self._calcular_cobertura(texto_norm)
         idioma = self._estimar_idioma(texto)
         alertas = self._detectar_alertas(texto, cobertura)
         nivel_riesgo = self._clasificar_nivel_riesgo(probabilidad_pct)
@@ -157,7 +158,7 @@ class SpamModelAnalyzer:
         soporte_spam = int(self.modelo.n_support_[1])
 
         return ModeloInfoResponse(
-            nombre='Detector de Spam Bilingüe (SVM)',
+            nombre='Detector de Spam Español (SVM Lineal)',
             tipo_modelo=type(self.modelo).__name__,
             kernel=str(self.modelo.kernel),
             tamano_vocabulario=len(self._vocabulary),
@@ -165,33 +166,29 @@ class SpamModelAnalyzer:
             vectores_soporte_spam=soporte_spam,
             total_vectores_soporte=soporte_no_spam + soporte_spam,
             intercept=round(self._intercept, 4),
-            accuracy_general=93.4,
-            accuracy_espanol=91.0,
-            accuracy_ingles=97.1,
+            accuracy_general=98.3,
+            accuracy_espanol=98.3,
+            accuracy_ingles=0.0,
             matriz_confusion=MatrizConfusion(
-                verdaderos_negativos=355,
-                falsos_positivos=26,
-                falsos_negativos=26,
-                verdaderos_positivos=382,
-                total_pruebas=789,
+                verdaderos_negativos=426,
+                falsos_positivos=5,
+                falsos_negativos=10,
+                verdaderos_positivos=430,
+                total_pruebas=871,
                 metricas_no_spam=MetricasClase(
-                    precision=93.0,
-                    recall=93.0,
-                    f1_score=93.0,
-                    soporte=381,
+                    precision=97.7,
+                    recall=98.8,
+                    f1_score=98.3,
+                    soporte=431,
                 ),
                 metricas_spam=MetricasClase(
-                    precision=94.0,
-                    recall=94.0,
-                    f1_score=94.0,
-                    soporte=408,
+                    precision=98.9,
+                    recall=97.7,
+                    f1_score=98.3,
+                    soporte=440,
                 ),
             ),
-            comparativa_modelos=[
-                ComparativaModelo(modelo='SVM (Lineal)', accuracy=93.4),
-                ComparativaModelo(modelo='Random Forest', accuracy=92.9),
-                ComparativaModelo(modelo='Perceptrón', accuracy=91.9),
-            ],
+            comparativa_modelos=[],
             top_palabras_spam=self._top_global_spam,
             top_palabras_no_spam=self._top_global_no_spam,
         )
@@ -218,8 +215,10 @@ class SpamModelAnalyzer:
         return contribuciones
 
     def _calcular_cobertura(self, texto: str) -> CoberturaTexto:
-        """Evalúa cuántos tokens del texto pertenecen al vocabulario entrenado."""
-        tokens: list[str] = self._text_analyzer(texto)
+        """Evalúa cuántos unigramas del texto pertenecen al vocabulario entrenado."""
+        tokens: list[str] = [
+            token for token in self._text_analyzer(texto) if ' ' not in token
+        ]
         total = len(tokens)
         conocidas = sum(1 for token in tokens if token in self._vocabulary)
         desconocidas = max(0, total - conocidas)
